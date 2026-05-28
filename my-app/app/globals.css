@@ -1,0 +1,552 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ─── Leaflet CSS (must be global) ─── */
+@import "leaflet/dist/leaflet.css";
+@import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
+
+/* ─── Custom Theme Inline ─── */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", "Circular", -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 2rem;
+}
+
+/* ─── Airbnb Design Tokens ─── */
+:root {
+  /* Brand & accent */
+  --ab-primary: #ff385c;
+  --ab-primary-active: #e00b41;
+  --ab-primary-disabled: #ffd1da;
+  --ab-error: #c13515;
+
+  /* Surface */
+  --ab-canvas: #ffffff;
+  --ab-surface-soft: #f7f7f7;
+  --ab-surface-strong: #f2f2f2;
+  --ab-surface-card: #ffffff;
+
+  /* Text */
+  --ab-ink: #222222;
+  --ab-body: #3f3f3f;
+  --ab-muted: #6a6a6a;
+  --ab-muted-soft: #929292;
+
+  /* Borders */
+  --ab-hairline: #dddddd;
+  --ab-hairline-soft: #ebebeb;
+  --ab-border-strong: #c1c1c1;
+
+  /* On-primary */
+  --ab-on-primary: #ffffff;
+
+  /* Elevation — Airbnb's single shadow tier */
+  --ab-shadow: rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0, rgba(0, 0, 0, 0.1) 0 4px 8px 0;
+
+  /* Easing (Emil Kowalski) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Map shadcn tokens to Airbnb values */
+  --background: var(--ab-canvas);
+  --foreground: var(--ab-ink);
+  --card: var(--ab-surface-card);
+  --card-foreground: var(--ab-ink);
+  --popover: var(--ab-canvas);
+  --popover-foreground: var(--ab-ink);
+  --primary: var(--ab-primary);
+  --primary-foreground: var(--ab-on-primary);
+  --secondary: var(--ab-surface-soft);
+  --secondary-foreground: var(--ab-ink);
+  --muted: var(--ab-surface-soft);
+  --muted-foreground: var(--ab-muted);
+  --accent: var(--ab-surface-soft);
+  --accent-foreground: var(--ab-ink);
+  --destructive: var(--ab-error);
+  --destructive-foreground: #ffffff;
+  --border: var(--ab-hairline);
+  --input: var(--ab-hairline);
+  --ring: var(--ab-primary);
+  --chart-1: var(--ab-primary);
+  --chart-2: #27a644;
+  --chart-3: #f59e0b;
+  --chart-4: #ec4899;
+  --chart-5: #14b8a6;
+
+  /* Sidebar */
+  --sidebar: var(--ab-canvas);
+  --sidebar-foreground: var(--ab-ink);
+  --sidebar-primary: var(--ab-primary);
+  --sidebar-primary-foreground: var(--ab-on-primary);
+  --sidebar-accent: var(--ab-surface-soft);
+  --sidebar-accent-foreground: var(--ab-ink);
+  --sidebar-border: var(--ab-hairline-soft);
+  --sidebar-ring: var(--ab-primary);
+
+  --radius: 0.875rem;
+}
+
+/* ─── Base ─── */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Emil's Button Press Feedback ─── */
+button,
+[role="button"] {
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:active:not(:disabled),
+  [role="button"]:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* ─── Reduced Motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Stagger Animations ─── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  opacity: 0;
+  animation: fadeInUp 300ms var(--ease-out) forwards;
+}
+
+.stagger-item:nth-child(1)  { animation-delay: 0ms; }
+.stagger-item:nth-child(2)  { animation-delay: 50ms; }
+.stagger-item:nth-child(3)  { animation-delay: 100ms; }
+.stagger-item:nth-child(4)  { animation-delay: 150ms; }
+.stagger-item:nth-child(5)  { animation-delay: 200ms; }
+.stagger-item:nth-child(6)  { animation-delay: 250ms; }
+.stagger-item:nth-child(7)  { animation-delay: 300ms; }
+.stagger-item:nth-child(8)  { animation-delay: 350ms; }
+.stagger-item:nth-child(9)  { animation-delay: 400ms; }
+.stagger-item:nth-child(10) { animation-delay: 450ms; }
+
+/* ─── Leaflet Overrides for Airbnb Design ─── */
+.leaflet-container {
+  background: var(--ab-surface-soft) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--ab-canvas) !important;
+  color: var(--ab-ink) !important;
+  border: 1px solid var(--ab-hairline) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--ab-shadow) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14px;
+  line-height: 1.43;
+}
+
+.leaflet-popup-tip {
+  background: var(--ab-canvas) !important;
+  border: 1px solid var(--ab-hairline) !important;
+  box-shadow: none !important;
+}
+
+.leaflet-control-layers {
+  background: var(--ab-canvas) !important;
+  color: var(--ab-ink) !important;
+  border: 1px solid var(--ab-hairline) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--ab-shadow) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14px;
+}
+
+.leaflet-control-layers-toggle {
+  background-color: var(--ab-canvas) !important;
+  border: 1px solid var(--ab-hairline) !important;
+  border-radius: 50% !important;
+}
+
+.leaflet-control-layers label {
+  color: var(--ab-ink) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--ab-canvas) !important;
+  color: var(--ab-ink) !important;
+  border-color: var(--ab-hairline) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--ab-surface-soft) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: var(--ab-muted) !important;
+  font-size: 10px;
+}
+
+.leaflet-control-attribution a {
+  color: var(--ab-body) !important;
+}
+
+/* Geoman toolbar styling */
+.leaflet-pm-toolbar .leaflet-pm-actions-container {
+  background: var(--ab-canvas) !important;
+  border: 1px solid var(--ab-hairline) !important;
+  border-radius: 8px !important;
+}
+
+.leaflet-pm-toolbar .leaflet-pm-actions-container a {
+  color: var(--ab-ink) !important;
+  background: var(--ab-canvas) !important;
+}
+
+.leaflet-pm-toolbar .leaflet-pm-actions-container a:hover {
+  background: var(--ab-surface-soft) !important;
+}
+
+/* Custom pin marker styles */
+.custom-emoji-pin {
+  background: none !important;
+  border: none !important;
+}
+
+.marker-dragging {
+  opacity: 0.7;
+  filter: drop-shadow(0 4px 12px rgba(255, 56, 92, 0.35));
+}
+
+/* ─── Popup Card Styles (Airbnb) ─── */
+.popup-card {
+  padding: 16px;
+  min-width: 240px;
+}
+
+.popup-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ab-ink);
+  letter-spacing: 0;
+  margin: 0 0 8px 0;
+  line-height: 1.25;
+}
+
+.popup-card .popup-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.popup-card .popup-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ab-body);
+}
+
+.popup-card .popup-meta-item svg {
+  color: var(--ab-muted);
+  flex-shrink: 0;
+}
+
+.popup-card .popup-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: var(--ab-surface-soft);
+  color: var(--ab-ink);
+  margin-bottom: 8px;
+  border: 1px solid var(--ab-hairline-soft);
+}
+
+.popup-card .popup-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ab-hairline-soft);
+}
+
+.popup-card .popup-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: background 200ms ease, transform 160ms var(--ease-out);
+}
+
+.popup-card .popup-btn-primary {
+  background: var(--ab-primary);
+  color: var(--ab-on-primary);
+}
+
+.popup-card .popup-btn-primary:hover {
+  background: var(--ab-primary-active);
+}
+
+.popup-card .popup-btn-secondary {
+  background: var(--ab-canvas);
+  color: var(--ab-ink);
+  border: 1px solid var(--ab-ink);
+}
+
+.popup-card .popup-btn-secondary:hover {
+  background: var(--ab-surface-soft);
+}
+
+.popup-card .popup-btn-danger {
+  background: rgba(193, 53, 21, 0.08);
+  color: var(--ab-error);
+  border: 1px solid rgba(193, 53, 21, 0.2);
+}
+
+.popup-card .popup-btn-danger:hover {
+  background: rgba(193, 53, 21, 0.15);
+}
+
+.popup-card .popup-btn:active {
+  transform: scale(0.97);
+}
+
+.popup-card .popup-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ─── Popup Form Styles (Airbnb) ─── */
+.popup-card .popup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.popup-card .popup-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ab-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.popup-card .popup-field input,
+.popup-card .popup-field select {
+  background: var(--ab-canvas);
+  color: var(--ab-ink);
+  border: 1px solid var(--ab-hairline);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 200ms ease;
+  width: 100%;
+}
+
+.popup-card .popup-field input:focus,
+.popup-card .popup-field select:focus {
+  border-width: 2px;
+  border-color: var(--ab-ink);
+  box-shadow: none;
+}
+
+.popup-card .popup-field input.readonly {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ─── Radius Control (Airbnb) ─── */
+.popup-card .radius-control {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--ab-surface-soft);
+  border-radius: 14px;
+  border: 1px solid var(--ab-hairline-soft);
+}
+
+.popup-card .radius-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.popup-card .radius-row input[type="range"] {
+  accent-color: var(--ab-primary);
+}
+
+.popup-card .radius-row input[type="number"] {
+  width: 72px;
+  background: var(--ab-canvas);
+  border: 1px solid var(--ab-hairline);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 14px;
+  color: var(--ab-ink);
+  text-align: right;
+}
+
+.popup-card .radius-unit {
+  font-size: 12px;
+  color: var(--ab-muted);
+}
+
+.popup-card .coverage-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.popup-card .coverage-indicator.covered {
+  background: rgba(39, 166, 68, 0.1);
+  color: #27a644;
+  border: 1px solid rgba(39, 166, 68, 0.2);
+}
+
+.popup-card .coverage-indicator.uncovered {
+  background: rgba(193, 53, 21, 0.08);
+  color: var(--ab-error);
+  border: 1px solid rgba(193, 53, 21, 0.2);
+}
+
+/* ─── Draw Form Overlay (Airbnb) ─── */
+.draw-overlay {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  background: var(--ab-canvas);
+  border: 1px solid var(--ab-hairline);
+  border-radius: 14px;
+  padding: 24px;
+  min-width: 320px;
+  box-shadow: var(--ab-shadow);
+}
+
+.draw-overlay h3 {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ab-ink);
+  letter-spacing: -0.44px;
+  margin: 0 0 16px 0;
+}
+
+.draw-overlay .draw-measurement {
+  font-size: 14px;
+  color: var(--ab-muted);
+  font-family: var(--font-mono);
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--ab-surface-soft);
+  border-radius: 8px;
+}
+
+/* ─── Loading Overlay (Airbnb) ─── */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+  color: var(--ab-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ─── Scrollbar (Airbnb — subtle) ─── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ab-hairline);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ab-border-strong);
+}

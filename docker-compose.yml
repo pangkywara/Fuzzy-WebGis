@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: map_db
+      MYSQL_ROOT_PASSWORD: Mama Mia Sugar
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ${HOME}/SIG/pertemuan_3_Pak_Yus/db_init:/docker-entrypoint-initdb.d
+
+  api:
+    image: php:8.2-apache
+    ports:
+      - "8001:80"
+    volumes:
+      - ${HOME}/SIG/pertemuan_3_Pak_Yus/backend:/var/www/html
+    depends_on:
+      - db
+    command: >
+      sh -c "docker-php-ext-install pdo pdo_mysql && apache2-foreground"
+
+  fuzzy:
+    build:
+      context: ${HOME}/SIG/pertemuan_3_Pak_Yus
+      dockerfile: fuzzy/service/Dockerfile
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    ports:
+      - "5175:5173"
+    environment:
+      VITE_API_BASE: http://localhost:8001
+      VITE_FUZZY_API_BASE: http://localhost:8002
+    volumes:
+      - ${HOME}/SIG/pertemuan_3_Pak_Yus/frontend:/app
+    depends_on:
+      - api
+      - fuzzy
+    command: >
+      sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+volumes:
+  db_data:
